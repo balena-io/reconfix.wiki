@@ -150,3 +150,430 @@ File format is responsible for:
 
 * file content transformation to wet json
 * wet json transformation to file content
+
+## Data transformation
+
+Wet to dry and dry to wet transformations.
+
+### Examples
+
+#### Simple property
+
+Schema:
+
+```yaml
+mapping:
+  targets:
+    config-json: ...
+properties:
+  - advanced:
+      properties:
+        - persistentLogging:
+            type: boolean
+            mapping:
+              target: config-json
+              # $ = path from the wet root
+              path: $.persistentLogging
+```
+
+Wet:
+
+```json
+{
+    "persistentLogging": true
+}
+```
+
+Dry:
+
+```json
+{
+    "advanced": {
+        "persistentLogging": true    
+    }
+}
+```
+
+#### Target inheritance
+
+Example of `mapping.target` inheritance. Properties can overwrite it.
+
+Schema:
+
+```yaml
+mapping:
+  targets:
+    config-json: ...
+properties:
+  - advanced:
+      mapping:
+        # All advanced.* properties have `config-json` target
+        target: config-json
+      properties:
+        - persistentLogging:
+            type: boolean
+            mapping:
+              # $ = path from the wet root
+              path: $.persistentLogging
+```
+
+Wet:
+
+```json
+{
+    "persistentLogging": true
+}
+```
+
+Dry:
+
+```json
+{
+    "advanced": {
+        "persistentLogging": true    
+    }
+}
+```
+
+#### Whole object mapping
+
+An example how to map the whole object without a need to map every property of it.
+
+Schema:
+
+```yaml
+mapping:
+  targets:
+    config-json: ...
+properties:
+  - advanced:
+      properties:
+        - persistentLogging:
+            # No mapping, 1:1 mapping
+            type: boolean
+      mapping:
+        # The whole advanced object is mapped to the wetHere object
+        target: config-json
+        path: $.wetHere
+``` 
+
+Wet:
+
+```json
+{
+    "wetHere": {
+        "persistentLogging": true
+    }
+}
+```
+
+Dry:
+
+```json
+{
+    "advanced": {
+        "persistentLogging": true
+    }
+}
+```
+
+#### Template
+
+An example how to store additional properties in the wet for new objects.
+
+Schema:
+
+```yaml
+mapping:
+  targets:
+    config-json: ...
+properties:
+  - network:
+      type: object?
+      properties:
+        - id:
+            type: system-connection-id # Custom data type registered by reconfix
+            hidden: true               # No UI
+            readOnly: true             # If present, can't modify
+            generate: true             # If not present, generate it
+            mapping:
+              path: @.connection.id
+        - ssid:
+            type: string
+            mapping:
+              # Parent has target, inherited
+              # Parent has path, @ here, real path is computed as $.system-connection.wifi.ssid
+              path: @.wifi.ssid            
+        - password:
+            type: password
+            mapping:
+              # Parent has target, inherited
+              # Parent has path, @ here, real path is computed as $.system-connection.wifi-security.psk
+              path: @.wifi-security.psk
+      mapping:
+        target: config-json
+        path: $.system-connection
+        template:
+          # Template for new network
+          connection:
+            type: wifi            
+          wifi:
+            hidden: true
+            mode: infrastructure
+          wifi-security:
+            auth-alg: open
+            key-mgmt: wpa-psk
+          ipv4:
+            method: auto
+          ipv6:
+            addr-gen-mode: stable-privacy
+            method: auto
+```
+
+Dry:
+
+```json
+{
+    "network": {
+        "ssid": "foo",
+        "password": "foopass"    
+    }
+}
+```
+
+Wet:
+
+```json
+{
+    "system-connection": {
+        "connection": {
+            "type": "wifi",
+            "id": "some-generated-id"        
+        },
+        "wifi": {
+            "ssid": "foo",
+            "hidden": true,
+            "mode": "infrastructure"
+        },
+        "wifi-security": {
+            "auth-alg": "open",
+            "key-mgmt": "wpa-psk",
+            "psk": "foopass"        
+        },
+        "ipv4": {
+            "method": "auto"    
+        },
+        "ipv6": {
+            "addr-gen-mode": "stable-privacy",
+            "method": "auto"        
+        }       
+    }
+}
+```
+
+### Array
+
+An example how to map array and relative properties of objects inside the array.
+
+Schema:
+
+```yaml
+mapping:
+  targets:
+    config-json: ...
+properties:
+  - networks:
+      type: array
+      items:
+        properties:
+          - ssid:
+              type: string
+              mapping:
+                # Parent is array with path, merged to $.wifiNetwork[X].wifi.ssid where X is index of current object
+                path: @.wifi.ssid
+          - password:
+              type: string
+              mapping:
+                # Parent is array with path, merged to $.wifiNetwork[X].wifi-security.psk where X is index of current object
+                path: @.wifi-security.psk
+      mapping:
+        target: config-json
+        path: $.wifiNetworks
+```
+
+Wet:
+
+```json
+{
+    "wifiNetworks": [
+        {
+            "wifi": {
+                "ssid": "foo"        
+            },
+            "wifi-security": {
+                "psk": "foopass"
+            }              
+        },
+        {
+            "wifi": {
+                "ssid": "bar"        
+            },
+            "wifi-security": {
+                "psk": "barpass"
+            }              
+        }
+    ]  
+}
+```
+
+Dry:
+
+```json
+{
+    "networks": [
+        {
+            "ssid": "foo",
+            "password": "foopass"
+        },
+        {
+            "ssid": "bar",
+            "password": "barpass"
+        },
+    ]  
+}
+```
+
+#### Array and fileset target
+
+#### Template
+
+An example how to store additional properties in the wet for new objects.
+
+Schema:
+
+```yaml
+mapping:
+  targets:
+    system-connections:
+      type: fileset
+      format: ...
+properties:
+  - networks:
+      type: array
+      uniqueItems:
+        # This needs to be fixed in the Jelly Schema, I just realized that I've
+        # reimplemented it in a wrong way, currently there's `$.`, not `@.`
+        - @.id
+      items:
+        properties:
+          - id:
+              type: string
+              minLength: 1
+              mapping:
+                path: $.connection.id
+          - ssid:
+              type: string
+              mapping:
+                # Parent has target, inherited
+                # Full path in the ini file
+                path: $.wifi.ssid            
+          - password:
+              type: password
+              mapping:
+                # Parent has target, inherited
+                # Full path in the ini file
+                path: $.wifi-security.psk
+        mapping:
+          # Be aware, this mapping is on the `networks.items` level!
+          template:
+            # Template for new network
+            connection:
+              type: wifi            
+            wifi:
+              hidden: true
+              mode: infrastructure
+            wifi-security:
+              auth-alg: open
+              key-mgmt: wpa-psk
+            ipv4:
+              method: auto
+            ipv6:
+              addr-gen-mode: stable-privacy
+              method: auto
+      mapping:
+        # Be aware, this mapping is on the `networks` level!
+        target: system-connections
+        filename: @.id
+```
+
+Dry:
+
+```json
+{
+    "networks": [
+        {
+            "id": "foo",
+            "ssid": "foo",
+            "password": "foopass"    
+        },
+        {
+            "id": "bar",
+            "ssid": "bar",
+            "password": "barpass"    
+        }
+    }
+}
+```
+
+Wet:
+
+```json
+{
+    "foo": {
+        "connection": {
+            "type": "wifi",
+            "id": "foo"        
+        },
+        "wifi": {
+            "ssid": "foo",
+            "hidden": true,
+            "mode": "infrastructure"
+        },
+        "wifi-security": {
+            "auth-alg": "open",
+            "key-mgmt": "wpa-psk",
+            "psk": "foopass"        
+        },
+        "ipv4": {
+            "method": "auto"    
+        },
+        "ipv6": {
+            "addr-gen-mode": "stable-privacy",
+            "method": "auto"        
+        }       
+    },
+    "bar": {
+        "connection": {
+            "type": "wifi",
+            "id": "bar"        
+        },
+        "wifi": {
+            "ssid": "bar",
+            "hidden": true,
+            "mode": "infrastructure"
+        },
+        "wifi-security": {
+            "auth-alg": "open",
+            "key-mgmt": "wpa-psk",
+            "psk": "barpass"        
+        },
+        "ipv4": {
+            "method": "auto"    
+        },
+        "ipv6": {
+            "addr-gen-mode": "stable-privacy",
+            "method": "auto"        
+        }       
+    }
+}
+```
