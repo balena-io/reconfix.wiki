@@ -521,7 +521,7 @@ Dry:
             "ssid": "bar",
             "password": "barpass"    
         }
-    }
+    ]
 }
 ```
 
