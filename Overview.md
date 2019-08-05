@@ -180,7 +180,13 @@ Wet:
 
 ```json
 {
-    "persistentLogging": true
+    "targets": {
+        "config-json": {
+            "wet": {
+                "persistentLogging": true    
+            }
+       }    
+    }
 }
 ```
 
@@ -221,7 +227,13 @@ Wet:
 
 ```json
 {
-    "persistentLogging": true
+    "targets": {
+        "config-json": {
+            "wet": {
+                "persistentLogging": true            
+            }
+        }
+    }
 }
 ```
 
@@ -261,8 +273,14 @@ Wet:
 
 ```json
 {
-    "wetHere": {
-        "persistentLogging": true
+    "targets": {
+        "config-json": {
+            "wet": {
+                "wetHere": {
+                    "persistentLogging": true
+                }                    
+            }        
+        }
     }
 }
 ```
@@ -345,28 +363,34 @@ Wet:
 
 ```json
 {
-    "system-connection": {
-        "connection": {
-            "type": "wifi",
-            "id": "some-generated-id"        
-        },
-        "wifi": {
-            "ssid": "foo",
-            "hidden": true,
-            "mode": "infrastructure"
-        },
-        "wifi-security": {
-            "auth-alg": "open",
-            "key-mgmt": "wpa-psk",
-            "psk": "foopass"        
-        },
-        "ipv4": {
-            "method": "auto"    
-        },
-        "ipv6": {
-            "addr-gen-mode": "stable-privacy",
-            "method": "auto"        
-        }       
+    "targets": {
+        "config-json": {
+            "wet": {
+                "system-connection": {
+                    "connection": {
+                        "type": "wifi",
+                        "id": "some-generated-id"        
+                    },
+                    "wifi": {
+                        "ssid": "foo",
+                        "hidden": true,
+                        "mode": "infrastructure"
+                    },
+                    "wifi-security": {
+                        "auth-alg": "open",
+                        "key-mgmt": "wpa-psk",
+                        "psk": "foopass"        
+                    },
+                    "ipv4": {
+                        "method": "auto"    
+                    },
+                    "ipv6": {
+                        "addr-gen-mode": "stable-privacy",
+                        "method": "auto"        
+                    }       
+                }            
+            }        
+        }   
     }
 }
 ```
@@ -405,24 +429,30 @@ Wet:
 
 ```json
 {
-    "wifiNetworks": [
-        {
-            "wifi": {
-                "ssid": "foo"        
-            },
-            "wifi-security": {
-                "psk": "foopass"
-            }              
-        },
-        {
-            "wifi": {
-                "ssid": "bar"        
-            },
-            "wifi-security": {
-                "psk": "barpass"
-            }              
-        }
-    ]  
+    "targets": {
+        "config-json": {
+            "wet": {
+                "wifiNetworks": [
+                    {
+                        "wifi": {
+                            "ssid": "foo"        
+                        },
+                        "wifi-security": {
+                            "psk": "foopass"
+                        }              
+                    },
+                    {
+                        "wifi": {
+                            "ssid": "bar"        
+                        },
+                        "wifi-security": {
+                            "psk": "barpass"
+                        }              
+                    }
+                ]              
+            }    
+        }    
+    }
 }
 ```
 
@@ -529,51 +559,63 @@ Wet:
 
 ```json
 {
-    "foo": {
-        "connection": {
-            "type": "wifi",
-            "id": "foo"        
-        },
-        "wifi": {
-            "ssid": "foo",
-            "hidden": true,
-            "mode": "infrastructure"
-        },
-        "wifi-security": {
-            "auth-alg": "open",
-            "key-mgmt": "wpa-psk",
-            "psk": "foopass"        
-        },
-        "ipv4": {
-            "method": "auto"    
-        },
-        "ipv6": {
-            "addr-gen-mode": "stable-privacy",
-            "method": "auto"        
-        }       
-    },
-    "bar": {
-        "connection": {
-            "type": "wifi",
-            "id": "bar"        
-        },
-        "wifi": {
-            "ssid": "bar",
-            "hidden": true,
-            "mode": "infrastructure"
-        },
-        "wifi-security": {
-            "auth-alg": "open",
-            "key-mgmt": "wpa-psk",
-            "psk": "barpass"        
-        },
-        "ipv4": {
-            "method": "auto"    
-        },
-        "ipv6": {
-            "addr-gen-mode": "stable-privacy",
-            "method": "auto"        
-        }       
+    "targets": {
+        "system-connections": {
+            "files": [
+                {
+                    "filename": "foo",
+                    "wet": {
+                        "connection": {
+                            "type": "wifi",
+                            "id": "foo"        
+                        },
+                        "wifi": {
+                            "ssid": "foo",
+                            "hidden": true,
+                            "mode": "infrastructure"
+                        },
+                        "wifi-security": {
+                            "auth-alg": "open",
+                            "key-mgmt": "wpa-psk",
+                            "psk": "foopass"        
+                        },
+                        "ipv4": {
+                            "method": "auto"    
+                        },
+                        "ipv6": {
+                            "addr-gen-mode": "stable-privacy",
+                            "method": "auto"        
+                        }                      
+                    }                
+                },
+                {
+                    "filename": "bar",
+                    "wet": {
+                        "connection": {
+                            "type": "wifi",
+                            "id": "bar"        
+                        },
+                        "wifi": {
+                            "ssid": "bar",
+                            "hidden": true,
+                            "mode": "infrastructure"
+                        },
+                        "wifi-security": {
+                            "auth-alg": "open",
+                            "key-mgmt": "wpa-psk",
+                            "psk": "barpass"        
+                        },
+                        "ipv4": {
+                            "method": "auto"    
+                        },
+                        "ipv6": {
+                            "addr-gen-mode": "stable-privacy",
+                            "method": "auto"        
+                        }                      
+                    }
+                }                       
+            ]
+        }
     }
 }
 ```
