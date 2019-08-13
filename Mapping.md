@@ -94,7 +94,7 @@ properties:
               path: $.psk           # Full path in the wet
 ```
 
-**Dry:**
+Dry:
 
 ```json
 {
@@ -105,7 +105,7 @@ properties:
 }
 ```
 
-**Wet:**
+Wet:
 
 ```json
 {
@@ -135,7 +135,7 @@ properties:
               path: $.psk           # Full path in the wet
 ```
 
-**Dry:**
+Dry:
 
 ```json
 {
@@ -146,7 +146,7 @@ properties:
 }
 ```
 
-**Wet:**
+Wet:
 
 ```json
 {
@@ -156,6 +156,11 @@ properties:
 ```
 
 #### Simple mapping with target and path inheritance
+
+> This allows user to write some Jelly Schema in an easy way, but it seems to be harder
+> to understand. I'd probably recommend to remove this feature (path inheritance) and
+> allow target inheritance only. In other words, require mapping.path for every property
+> if there's mapping.target defined / inherited.
 
 ```yaml
 mapping:
@@ -176,7 +181,7 @@ properties:
             type: string
 ```
 
-**Dry:**
+Dry:
 
 ```json
 {
@@ -187,7 +192,7 @@ properties:
 }
 ```
 
-**Wet:**
+Wet:
 
 Notice the change here, it's no longer `psk`, because the wet path was constructed from:
 
@@ -202,7 +207,3 @@ Which is then `$.password`.
   "password": "bar"
 }
 ```
-
-> This allows user to write some Jelly Schema in an easy way, but it seems to be harder
-> to understand. I'd probably recommend to remove this feature (path inheritance) and
-> allow target inheritance only.
