@@ -242,13 +242,15 @@ properties:
                 # Full path in the single file wet
                 path: $.wifi-security.psk
         mapping:
-          # system-connections target is fileset, it must be defined on the `type: array` object
-          # and is also inherited for all child properties (ssid, password)
+          # system-connections target is fileset, it must be defined on the
+          # `type: array` object and is also inherited for all child properties
+          # (ssid, password)
           target: system-connections
           # template is a Jelly Schema representing -> wet <- file structure
           #
           #  - this schema is used to validate configuration file content
-          #  - this schema is used to generate initial wet structure for a newly added network
+          #  - this schema is used to generate initial wet structure for
+          #    a newly added network
           template:
             properties:
               - connection:
