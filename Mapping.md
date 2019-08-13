@@ -168,7 +168,8 @@ properties:
         path: $                     # Wet path prefix for all child properties
       properties:
         # mapping.target is inherited from parent
-        # mapping.path prefix is used from parent, full path is $inherited + property name
+        # mapping.path prefix is used from parent, full path is $inherited +
+        #   property name
         - ssid:
             type: string
         - password:
