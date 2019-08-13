@@ -94,7 +94,7 @@ properties:
               path: $.psk           # Full path in the wet
 ```
 
-Dry:
+**Dry:**
 
 ```json
 {
@@ -105,7 +105,7 @@ Dry:
 }
 ```
 
-Wet:
+**Wet:**
 
 ```json
 {
@@ -113,3 +113,95 @@ Wet:
   "psk": "bar"
 }
 ```
+
+#### Simple mapping with target inheritance
+
+```yaml
+mapping:
+  targets:
+    config-json: {}
+properties:
+  - wifiNetwork:
+      mapping:
+        target: config-json         # Target name for all child properties
+      properties:
+        - ssid:
+            type: string
+            mapping:
+              path: $.ssid          # Full path in the wet
+        - password:
+            type: string
+            mapping:
+              path: $.psk           # Full path in the wet
+```
+
+**Dry:**
+
+```json
+{
+  "wifiNetwork": {
+    "ssid": "foo",
+    "password": "bar"
+  }
+}
+```
+
+**Wet:**
+
+```json
+{
+  "ssid": "foo",
+  "psk": "bar"
+}
+```
+
+#### Simple mapping with target and path inheritance
+
+```yaml
+mapping:
+  targets:
+    config-json: {}
+properties:
+  - wifiNetwork:
+      mapping:
+        target: config-json         # Target name for all child properties
+        path: $                     # Wet path prefix for all child properties
+      properties:
+        # mapping.target is inherited from parent
+        # mapping.path prefix is used from parent, full path is $inherited + property name
+        - ssid:
+            type: string
+        - password:
+            type: string
+```
+
+**Dry:**
+
+```json
+{
+  "wifiNetwork": {
+    "ssid": "foo",
+    "password": "bar"
+  }
+}
+```
+
+**Wet:**
+
+Notice the change here, it's no longer `psk`, because the wet path was constructed from:
+
+* `properties[0].wifiNetwork.mapping.path` value => `$`
+* `properties[0].wifiNetwork.properties[1].$key` => `password`
+
+Which is then `$.password`.
+
+```json
+{
+  "ssid": "foo",
+  "password": "bar"
+}
+```
+
+> This allows user to write some Jelly Schema in an easy way, but it seems to be harder
+> to understand. I'd probably recommend to remove this feature (path inheritance) and
+> allow target inheritance only.
