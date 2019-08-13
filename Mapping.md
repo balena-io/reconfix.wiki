@@ -100,7 +100,7 @@ Dry:
 {
   "wifiNetwork": {
     "ssid": "foo",
-    "password: "bar"
+    "password": "bar"
   }
 }
 ```
@@ -109,7 +109,7 @@ Wet:
 
 ```json
 {
-  "ssid: "foo",
+  "ssid": "foo",
   "psk": "bar"
 }
 ```
