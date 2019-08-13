@@ -1,6 +1,7 @@
 # Mapping keyword
 
 * `mapping` keyword is used, but based on the recent discussion, it should really be something like `$mapping` to avoid clashes with internal Jelly Schema keywords and 3rd party keywords registered via `ScopeBuilder`
+* as this will be implemented from scratch, anything can be changed
 
 ## Target definitions
 
