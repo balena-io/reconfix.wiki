@@ -42,6 +42,8 @@ mapping:
         path: /config.json  # Full file path within the partition
 ```
 
+`boot` partition is mounted in the `/mnt/boot` folder for example. The full path of the file is then `/mnt/boot/config.json`.
+
 #### Target with multiple files
 
 ```yaml
@@ -56,3 +58,5 @@ mapping:
         exclude: \.ignore$        # OPTIONAL Matching files are ignored
         path: /system-connections # Full folder path within the partition
 ```
+
+Why `include` & `exclude` keywords and not just `pattern`? Simplicity. It's easier to write two simple regular expressions instead of one with negative lookahead, etc.
