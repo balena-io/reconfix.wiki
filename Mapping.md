@@ -207,3 +207,158 @@ Which is then `$.password`.
   "password": "bar"
 }
 ```
+
+#### Target with multiple configuration files
+
+```yaml
+mapping:
+  targets:
+    system-connections:
+      type: fileset
+      format: ini
+      location:
+        partition: resin-boot
+        # All files with .ignore suffix are ignored by NM -> ignore
+        # All files with .nmconnection suffix are created by NM when
+        # configured via wifi-connect (aka dbus) from the container -> ignore
+        ignore: \.(ignore|nmconnection)$
+        path: /system-connections
+properties:
+  - networks:
+      type: array
+      # We must ensure that SSIDs are unique
+      uniqueItems:
+        - $.ssid
+      items:
+        properties:
+          - ssid:
+              type: string
+              mapping:
+                # Full path in the single file wet
+                path: $.wifi.ssid
+          - password:
+              type: password
+              mapping:
+                # Full path in the single file wet
+                path: $.wifi-security.psk
+        mapping:
+          # system-connections target is fileset, it must be defined on the `type: array` object
+          # and is also inherited for all child properties (ssid, password)
+          target: system-connections
+          # template is a Jelly Schema representing -> wet <- file structure
+          #
+          #  - this schema is used to validate configuration file content
+          #  - this schema is used to generate initial wet structure for a newly added network
+          template:
+            properties:
+              - connection:
+                  properties:
+                    - type:
+                        type: string
+                        default: wifi
+                    - id:
+                        type: system-connection-id
+                        generate: true
+              - wifi:
+                  properties:
+                    - hidden:
+                        type: bool
+                        default: true
+                    - mode:
+                        type: string
+                        default: infrastructure
+              - wifi-security:
+                  properties:
+                    - auth-alg:
+                        type: string
+                        default: open
+                    - key-mgmt:
+                        type: string
+                        default: wpa-psk
+              - ipv4:
+                  properties:
+                    - method:
+                        type: string
+                        default: auto
+              - ipv6:
+                  properties:
+                    - method:
+                        type: string
+                        default: auto
+                    - addr-gen-mode:
+                        type: string
+                        default: stable-privacy
+```
+
+Dry:
+
+```json
+{
+  "networks": [
+    {
+      "ssid": "foo",
+      "password": "bar"
+    },
+    {
+      "ssid": "bar",
+      "password": "baz"
+    }
+  ]
+}
+```
+
+Wet(s):
+
+```json
+{
+  "connection": {
+    "type": "wifi",
+    "id": "some-generated-id"
+  },
+  "wifi": {
+    "hidden": true,
+    "mode": "infrastructure",
+    "ssid": "foo"
+  },
+  "wifi-security": {
+    "auth-alg": "open",
+    "key-mgmt": "wpa-psk",
+    "psk": "bar"
+  },
+  "ipv4": {
+    "method": "auto"
+  },
+  "ipv6": {
+    "method": "auto",
+    "addr-gen-mode": "stable-privacy"
+  }
+}
+```
+
+&
+
+```json
+{
+  "connection": {
+    "type": "wifi",
+    "id": "another-generated-id"
+  },
+  "wifi": {
+    "hidden": true,
+    "mode": "infrastructure",
+    "ssid": "bar"
+  },
+  "wifi-security": {
+    "auth-alg": "open",
+    "key-mgmt": "wpa-psk",
+    "psk": "baz"
+  },
+  "ipv4": {
+    "method": "auto"
+  },
+  "ipv6": {
+    "method": "auto",
+    "addr-gen-mode": "stable-privacy"
+  }
+}
+```
