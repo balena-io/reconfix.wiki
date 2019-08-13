@@ -7,15 +7,19 @@
 * Stored in the `mapping.targets` keyword
 * Allowed only in the root object
 
-### Allowed
+### Examples
+
+#### Allowed
 
 ```yaml
 mapping:
   targets:
     foo: bar
+properties:
+  - foo: {}
 ```
 
-### Not allowed
+#### Not allowed
 
 ```yaml
 properties:
@@ -25,7 +29,7 @@ properties:
           foo: bar
 ```
 
-### Single file
+#### Target with a single file
 
 ```yaml
 mapping:
@@ -38,7 +42,7 @@ mapping:
         path: /config.json  # Full file path within the partition
 ```
 
-### Multiple files
+#### Target with multiple files
 
 ```yaml
 mapping:
