@@ -60,3 +60,56 @@ mapping:
 ```
 
 Why `include` & `exclude` keywords and not just `pattern`? Simplicity. It's easier to write two simple regular expressions instead of one with negative lookahead, etc.
+
+## Properties mapping
+
+Refresher:
+
+* dry json
+  * data structured in a way that they do conform to the Jelly Schema
+  * also know as form data (in the UI form, etc.)
+* wet json
+  * data structured in a way that they're accepted by the target format for serialization
+
+### Examples
+
+#### Simple mapping
+
+```yaml
+mapping:
+  targets:
+    config-json: {}
+properties:
+  - wifiNetwork:
+      properties:
+        - ssid:
+            type: string
+            mapping:
+              target: config-json   # Target name
+              path: $.ssid          # Full path in the wet
+        - password:
+            type: string
+            mapping:
+              target: config-json   # Target name
+              path: $.psk           # Full path in the wet
+```
+
+Dry:
+
+```json
+{
+  "wifiNetwork": {
+    "ssid": "foo",
+    "password: "bar"
+  }
+}
+```
+
+Wet:
+
+```json
+{
+  "ssid: "foo",
+  "psk": "bar"
+}
+```
